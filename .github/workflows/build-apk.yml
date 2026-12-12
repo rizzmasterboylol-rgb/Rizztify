@@ -15,8 +15,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Unzip Project
-        run: unzip -o "rizztify-android-project*.zip"
+      - name: Unzip & Patch KSP
+        run: |
+          unzip -o "rizztify-android-project*.zip"
+          sed -i 's/2.0.21-1.0.27/2.0.21-1.0.28/g' rizztify-android/build.gradle.kts
       - name: Build Debug APK
         working-directory: rizztify-android
         run: gradle assembleDebug
@@ -24,3 +26,4 @@ jobs:
         with:
           name: RIZZTIFY-debug-apk
           path: rizztify-android/app/build/outputs/apk/debug/app-debug.apk
+
