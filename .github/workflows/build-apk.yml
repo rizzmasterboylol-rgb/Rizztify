@@ -15,10 +15,32 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Unzip & Patch KSP
+      - name: Unzip & Patch Build
         run: |
           unzip -o "rizztify-android-project*.zip"
-          sed -i 's/2.0.21-1.0.27/2.0.21-1.0.28/g' rizztify-android/build.gradle.kts
+          python3 - << 'PY'
+          fixes = {
+            "rizztify-android/build.gradle.kts": [("2.0.21-1.0.27", "2.0.21-1.0.28")],
+            "rizztify-android/app/src/main/java/com/rizzkun/rizztify/ui/screens/SplashScreen.kt": [
+              ('""Your Sound. Your Universe.""', '"Your Sound. Your Universe."')
+            ],
+            "rizztify-android/app/src/main/java/com/rizzkun/rizztify/ui/screens/RizztifyScreens.kt": [
+              ('""Your Sound. Your Universe.""', '"Your Sound. Your Universe."'),
+              ('"Try "Brazilian Phonk", "Kordhell", "Synthwave"..."', '"Try Brazilian Phonk, Kordhell, Synthwave..."')
+            ],
+            "rizztify-android/app/src/main/java/com/rizzkun/rizztify/ui/viewmodel/RizztifyViewModel.kt": [
+              ('"Saved "${meta.title}" to Rizztify Library."', '"Saved ${meta.title} to Rizztify Library."'),
+              ('"Created playlist "$name""', '"Created playlist $name"'),
+              ('"Saved "${track.title}" to In-App Vault"', '"Saved ${track.title} to In-App Vault"'),
+              ('"Removed offline file for "${track.title}""', '"Removed offline file for ${track.title}"')
+            ]
+          }
+          for path, pairs in fixes.items():
+            s = open(path).read()
+            for a, b in pairs:
+              s = s.replace(a, b)
+            open(path, "w").write(s)
+          PY
       - name: Build Debug APK
         working-directory: rizztify-android
         run: gradle assembleDebug
@@ -26,4 +48,3 @@ jobs:
         with:
           name: RIZZTIFY-debug-apk
           path: rizztify-android/app/build/outputs/apk/debug/app-debug.apk
-
